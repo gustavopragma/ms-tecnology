@@ -73,7 +73,7 @@ public class AssociateCapabilityTechnologiesUseCaseTest {
             .expectErrorSatisfies(throwable -> {
                 assertThat(throwable).isInstanceOf(BusinessException.class);
                 BusinessException ex = (BusinessException) throwable;
-                assertThat(ex.getCode()).isEqualTo(ErrorCode.TECHNOLOGY_NOT_FOUND.getCode());
+                assertThat(ex.getErrorCode()).isEqualTo(ErrorCode.TECHNOLOGY_NOT_FOUND);
                 assertThat(ex.getMessage()).contains("99");
             })
             .verify();
