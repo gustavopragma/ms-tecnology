@@ -1,6 +1,7 @@
 package com.onclass.ms_tecnology.application.usecase;
 
 import com.onclass.ms_tecnology.domain.exception.BusinessException;
+import com.onclass.ms_tecnology.domain.exception.ErrorCode;
 import com.onclass.ms_tecnology.domain.model.Technology;
 import com.onclass.ms_tecnology.domain.repository.TechnologyRepository;
 
@@ -47,7 +48,7 @@ public class RegisterTechnologyUseCaseTest {
 
         StepVerifier.create(useCase.registerTechnology(request))
             .expectErrorMatches(ex -> ex instanceof BusinessException &&
-                ((BusinessException) ex).getCode().equals("SE_001"))
+                ((BusinessException) ex).getErrorCode().equals(ErrorCode.TECHNOLOGY_ALREADY_EXISTS))
             .verify();
 
         verify(technologyRepository, never()).save(any());
