@@ -1,19 +1,20 @@
 package com.onclass.ms_tecnology.infrastructure.router;
 
-import com.onclass.ms_tecnology.application.usecase.AssociateCapabilityTechnologiesUseCase;
-import com.onclass.ms_tecnology.application.usecase.DeleteTechnologiesByCapabilitiesUseCase;
-import com.onclass.ms_tecnology.application.usecase.GetTechnologiesByCapabilityUseCase;
-import com.onclass.ms_tecnology.application.usecase.RegisterTechnologyUseCase;
+import com.onclass.ms_tecnology.domain.usecase.AssociateCapabilityTechnologiesUseCase;
+import com.onclass.ms_tecnology.domain.usecase.DeleteTechnologiesByCapabilitiesUseCase;
+import com.onclass.ms_tecnology.domain.usecase.GetTechnologiesByCapabilityUseCase;
+import com.onclass.ms_tecnology.domain.usecase.RegisterTechnologyUseCase;
 import com.onclass.ms_tecnology.domain.exception.BusinessException;
-import com.onclass.ms_tecnology.domain.exception.ErrorCode;
+import com.onclass.ms_tecnology.domain.enums.ErrorCode;
 import com.onclass.ms_tecnology.domain.model.Technology;
-import com.onclass.ms_tecnology.infrastructure.adapter.rest.dto.AssociateCapabilityRequestDto;
-import com.onclass.ms_tecnology.infrastructure.adapter.rest.dto.DeleteTechnologiesByCapabilitiesRequestDto;
-import com.onclass.ms_tecnology.infrastructure.adapter.rest.dto.TechnologyRequestDto;
-import com.onclass.ms_tecnology.infrastructure.adapter.rest.mapper.TechnologyDtoMapper;
-import com.onclass.ms_tecnology.infrastructure.exceptionHandler.GlobalErrorWebExceptionHandler;
-import com.onclass.ms_tecnology.infrastructure.handler.TechnologyHandler;
-import com.onclass.ms_tecnology.infrastructure.validation.ValidationDto;
+import com.onclass.ms_tecnology.infrastructure.entrypoints.rest.TechnologyRouter;
+import com.onclass.ms_tecnology.infrastructure.entrypoints.rest.dto.AssociateCapabilityRequestDTO;
+import com.onclass.ms_tecnology.infrastructure.entrypoints.rest.dto.DeleteTechnologiesByCapabilitiesRequestDTO;
+import com.onclass.ms_tecnology.infrastructure.entrypoints.rest.dto.TechnologyRequestDTO;
+import com.onclass.ms_tecnology.infrastructure.entrypoints.rest.mapper.TechnologyDTOMapper;
+import com.onclass.ms_tecnology.infrastructure.entrypoints.rest.exceptionHandler.GlobalErrorWebExceptionHandler;
+import com.onclass.ms_tecnology.infrastructure.entrypoints.rest.handler.TechnologyHandler;
+import com.onclass.ms_tecnology.infrastructure.entrypoints.rest.util.ValidationDTO;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,8 +37,8 @@ import static org.mockito.Mockito.when;
 @Import({
     TechnologyRouter.class,
     TechnologyHandler.class,
-    TechnologyDtoMapper.class,
-    ValidationDto.class,
+    TechnologyDTOMapper.class,
+    ValidationDTO.class,
     GlobalErrorWebExceptionHandler.class,
     WebProperties.Resources.class
 })
@@ -74,7 +75,7 @@ public class TechnologyRouterTest {
 
     @Test
     void registerTechnologySuccess() {
-        TechnologyRequestDto request = new TechnologyRequestDto("Java", "Backend programming language");
+        TechnologyRequestDTO request = new TechnologyRequestDTO("Java", "Backend programming language");
         Technology savedTechnology = new Technology(1L, "Java", "Backend programming language");
 
         when(registerTechnologyUseCase.registerTechnology(any(Technology.class)))
@@ -95,7 +96,7 @@ public class TechnologyRouterTest {
 
     @Test
     void error409WhenTechnologyAlreadyExistsException() {
-        TechnologyRequestDto request = new TechnologyRequestDto("Java", "Backend programming language");
+        TechnologyRequestDTO request = new TechnologyRequestDTO("Java", "Backend programming language");
 
         when(registerTechnologyUseCase.registerTechnology(any(Technology.class)))
             .thenReturn(Mono.error(new BusinessException(ErrorCode.TECHNOLOGY_ALREADY_EXISTS)));
@@ -113,7 +114,7 @@ public class TechnologyRouterTest {
 
     @Test
     void error400WhenRequestIsInvalid() {
-        TechnologyRequestDto invalidRequest = new TechnologyRequestDto("", "");
+        TechnologyRequestDTO invalidRequest = new TechnologyRequestDTO("", "");
 
         webTestClient.post()
             .uri(REGISTER_TECHNOLOGY_PATH)
@@ -125,7 +126,7 @@ public class TechnologyRouterTest {
 
     @Test
     void associateCapabilitySuccess() {
-        AssociateCapabilityRequestDto request = new AssociateCapabilityRequestDto(1L, List.of(1L, 2L, 3L));
+        AssociateCapabilityRequestDTO request = new AssociateCapabilityRequestDTO(1L, List.of(1L, 2L, 3L));
 
         when(associateCapabilityTechnologiesUseCase.associate(1L, List.of(1L, 2L, 3L)))
             .thenReturn(Mono.empty());
@@ -160,8 +161,8 @@ public class TechnologyRouterTest {
 
     @Test
     void deleteByCapabilitiesSuccess() {
-        DeleteTechnologiesByCapabilitiesRequestDto request =
-            new DeleteTechnologiesByCapabilitiesRequestDto(List.of(1L, 2L));
+        DeleteTechnologiesByCapabilitiesRequestDTO request =
+            new DeleteTechnologiesByCapabilitiesRequestDTO(List.of(1L, 2L));
 
         when(deleteTechnologiesByCapabilitiesUseCase.deleteByCapabilityIds(List.of(1L, 2L)))
             .thenReturn(Mono.empty());
