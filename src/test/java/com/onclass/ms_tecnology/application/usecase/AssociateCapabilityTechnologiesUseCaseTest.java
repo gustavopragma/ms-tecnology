@@ -1,8 +1,9 @@
 package com.onclass.ms_tecnology.application.usecase;
 
 import com.onclass.ms_tecnology.domain.exception.BusinessException;
-import com.onclass.ms_tecnology.domain.exception.ErrorCode;
-import com.onclass.ms_tecnology.domain.repository.TechnologyRepository;
+import com.onclass.ms_tecnology.domain.enums.ErrorCode;
+import com.onclass.ms_tecnology.domain.spi.TechnologyPersistencePort;
+import com.onclass.ms_tecnology.domain.usecase.AssociateCapabilityTechnologiesUseCase;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -24,7 +25,7 @@ import static org.mockito.Mockito.*;
 public class AssociateCapabilityTechnologiesUseCaseTest {
 
     @Mock
-    private TechnologyRepository technologyRepository;
+    private TechnologyPersistencePort technologyPersistencePort;
 
     @InjectMocks
     private AssociateCapabilityTechnologiesUseCase associateCapabilityTechnologiesUseCase;
@@ -34,15 +35,15 @@ public class AssociateCapabilityTechnologiesUseCaseTest {
         Long capabilityId = 1L;
         List<Long> technologyIds = List.of(1L, 2L, 3L);
 
-        when(technologyRepository.findExistingIds(Set.of(1L, 2L, 3L)))
+        when(technologyPersistencePort.findExistingIds(Set.of(1L, 2L, 3L)))
             .thenReturn(Flux.just(1L, 2L, 3L));
-        when(technologyRepository.associateTechnologiesToCapability(eq(capabilityId), anyList()))
+        when(technologyPersistencePort.associateTechnologiesToCapability(eq(capabilityId), anyList()))
             .thenReturn(Mono.empty());
 
         StepVerifier.create(associateCapabilityTechnologiesUseCase.associate(capabilityId, technologyIds))
             .verifyComplete();
 
-        verify(technologyRepository).associateTechnologiesToCapability(eq(capabilityId), anyList());
+        verify(technologyPersistencePort).associateTechnologiesToCapability(eq(capabilityId), anyList());
     }
 
     @Test
@@ -50,15 +51,15 @@ public class AssociateCapabilityTechnologiesUseCaseTest {
         Long capabilityId = 1L;
         List<Long> duplicatedIds = List.of(1L, 1L, 2L, 3L);
 
-        when(technologyRepository.findExistingIds(Set.of(1L, 2L, 3L)))
+        when(technologyPersistencePort.findExistingIds(Set.of(1L, 2L, 3L)))
             .thenReturn(Flux.just(1L, 2L, 3L));
-        when(technologyRepository.associateTechnologiesToCapability(eq(capabilityId), anyList()))
+        when(technologyPersistencePort.associateTechnologiesToCapability(eq(capabilityId), anyList()))
             .thenReturn(Mono.empty());
 
         StepVerifier.create(associateCapabilityTechnologiesUseCase.associate(capabilityId, duplicatedIds))
             .verifyComplete();
 
-        verify(technologyRepository).findExistingIds(Set.of(1L, 2L, 3L));
+        verify(technologyPersistencePort).findExistingIds(Set.of(1L, 2L, 3L));
     }
 
     @Test
@@ -66,7 +67,7 @@ public class AssociateCapabilityTechnologiesUseCaseTest {
         Long capabilityId = 1L;
         List<Long> technologyIds = List.of(1L, 2L, 99L);
 
-        when(technologyRepository.findExistingIds(Set.of(1L, 2L, 99L)))
+        when(technologyPersistencePort.findExistingIds(Set.of(1L, 2L, 99L)))
             .thenReturn(Flux.just(1L, 2L));
 
         StepVerifier.create(associateCapabilityTechnologiesUseCase.associate(capabilityId, technologyIds))
@@ -78,6 +79,6 @@ public class AssociateCapabilityTechnologiesUseCaseTest {
             })
             .verify();
 
-        verify(technologyRepository, never()).associateTechnologiesToCapability(eq(capabilityId), anyList());
+        verify(technologyPersistencePort, never()).associateTechnologiesToCapability(eq(capabilityId), anyList());
     }
 }

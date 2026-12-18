@@ -1,7 +1,8 @@
 package com.onclass.ms_tecnology.application.usecase;
 
 import com.onclass.ms_tecnology.domain.model.Technology;
-import com.onclass.ms_tecnology.domain.repository.TechnologyRepository;
+import com.onclass.ms_tecnology.domain.spi.TechnologyPersistencePort;
+import com.onclass.ms_tecnology.domain.usecase.GetTechnologiesByCapabilityUseCase;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -17,7 +18,7 @@ import static org.mockito.Mockito.when;
 public class GetTechnologiesByCapabilityUseCaseTest {
 
     @Mock
-    private TechnologyRepository technologyRepository;
+    private TechnologyPersistencePort technologyPersistencePort;
 
     @InjectMocks
     private GetTechnologiesByCapabilityUseCase getTechnologiesByCapabilityUseCase;
@@ -28,26 +29,26 @@ public class GetTechnologiesByCapabilityUseCaseTest {
         Technology java = new Technology(1L, "Java", "Backend programming language");
         Technology spring = new Technology(2L, "Spring WebFlux", "Reactive web framework");
 
-        when(technologyRepository.findAllByCapabilityId(capabilityId))
+        when(technologyPersistencePort.findAllByCapabilityId(capabilityId))
             .thenReturn(Flux.just(java, spring));
 
         StepVerifier.create(getTechnologiesByCapabilityUseCase.getTechnologies(capabilityId))
             .expectNext(java, spring)
             .verifyComplete();
 
-        verify(technologyRepository).findAllByCapabilityId(capabilityId);
+        verify(technologyPersistencePort).findAllByCapabilityId(capabilityId);
     }
 
     @Test
     void getTechnologiesByCapabilityIdWhenEmpty() {
         Long capabilityId = 99L;
 
-        when(technologyRepository.findAllByCapabilityId(capabilityId))
+        when(technologyPersistencePort.findAllByCapabilityId(capabilityId))
             .thenReturn(Flux.empty());
 
         StepVerifier.create(getTechnologiesByCapabilityUseCase.getTechnologies(capabilityId))
             .verifyComplete();
 
-        verify(technologyRepository).findAllByCapabilityId(capabilityId);
+        verify(technologyPersistencePort).findAllByCapabilityId(capabilityId);
     }
 }
