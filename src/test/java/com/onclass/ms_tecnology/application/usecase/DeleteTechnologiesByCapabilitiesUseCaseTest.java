@@ -1,6 +1,7 @@
 package com.onclass.ms_tecnology.application.usecase;
 
-import com.onclass.ms_tecnology.domain.repository.TechnologyRepository;
+import com.onclass.ms_tecnology.domain.spi.TechnologyPersistencePort;
+import com.onclass.ms_tecnology.domain.usecase.DeleteTechnologiesByCapabilitiesUseCase;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -18,7 +19,7 @@ import static org.mockito.Mockito.*;
 public class DeleteTechnologiesByCapabilitiesUseCaseTest {
 
     @Mock
-    private TechnologyRepository technologyRepository;
+    private TechnologyPersistencePort technologyPersistencePort;
 
     @InjectMocks
     private DeleteTechnologiesByCapabilitiesUseCase deleteTechnologiesByCapabilitiesUseCase;
@@ -27,33 +28,33 @@ public class DeleteTechnologiesByCapabilitiesUseCaseTest {
     void deleteTechnologiesSuccess() {
         List<Long> capabilityIds = List.of(10L);
 
-        when(technologyRepository.findTechnologyIdsByCapabilityIds(capabilityIds))
+        when(technologyPersistencePort.findTechnologyIdsByCapabilityIds(capabilityIds))
             .thenReturn(Flux.just(1L, 2L));
-        when(technologyRepository.deleteAllByCapabilityIds(capabilityIds))
+        when(technologyPersistencePort.deleteAllByCapabilityIds(capabilityIds))
             .thenReturn(Mono.empty());
-        when(technologyRepository.countByTechnologyId(1L)).thenReturn(Mono.just(0L));
-        when(technologyRepository.countByTechnologyId(2L)).thenReturn(Mono.just(1L));
-        when(technologyRepository.deleteAllById(List.of(1L))).thenReturn(Mono.empty());
+        when(technologyPersistencePort.countByTechnologyId(1L)).thenReturn(Mono.just(0L));
+        when(technologyPersistencePort.countByTechnologyId(2L)).thenReturn(Mono.just(1L));
+        when(technologyPersistencePort.deleteAllById(List.of(1L))).thenReturn(Mono.empty());
 
         StepVerifier.create(deleteTechnologiesByCapabilitiesUseCase.deleteByCapabilityIds(capabilityIds))
             .verifyComplete();
 
-        verify(technologyRepository).deleteAllById(List.of(1L));
+        verify(technologyPersistencePort).deleteAllById(List.of(1L));
     }
 
     @Test
     void noDeleteTechnologiesWhenHasOtherCapabilityAssociate() {
         List<Long> capabilityIds = List.of(10L);
-        when(technologyRepository.findTechnologyIdsByCapabilityIds(capabilityIds))
+        when(technologyPersistencePort.findTechnologyIdsByCapabilityIds(capabilityIds))
             .thenReturn(Flux.just(2L));
-        when(technologyRepository.deleteAllByCapabilityIds(capabilityIds))
+        when(technologyPersistencePort.deleteAllByCapabilityIds(capabilityIds))
             .thenReturn(Mono.empty());
-        when(technologyRepository.countByTechnologyId(2L)).thenReturn(Mono.just(2L));
+        when(technologyPersistencePort.countByTechnologyId(2L)).thenReturn(Mono.just(2L));
 
         StepVerifier.create(deleteTechnologiesByCapabilitiesUseCase.deleteByCapabilityIds(capabilityIds))
             .verifyComplete();
 
-        verify(technologyRepository, never()).deleteAllById(anyList());
+        verify(technologyPersistencePort, never()).deleteAllById(anyList());
     }
 
     @Test
@@ -61,6 +62,6 @@ public class DeleteTechnologiesByCapabilitiesUseCaseTest {
         StepVerifier.create(deleteTechnologiesByCapabilitiesUseCase.deleteByCapabilityIds(List.of()))
             .verifyComplete();
 
-        verify(technologyRepository, never()).findTechnologyIdsByCapabilityIds(anyList());
+        verify(technologyPersistencePort, never()).findTechnologyIdsByCapabilityIds(anyList());
     }
 }

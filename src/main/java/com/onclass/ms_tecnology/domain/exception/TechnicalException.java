@@ -1,5 +1,7 @@
 package com.onclass.ms_tecnology.domain.exception;
 
+import com.onclass.ms_tecnology.domain.enums.ErrorCode;
+
 public class TechnicalException extends RuntimeException {
     private final String code;
 
